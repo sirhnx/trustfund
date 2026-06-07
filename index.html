@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H&O Trust Fund — Collectibles Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #f0c040;
+    --accent2: #60c8f0;
+    --accent3: #f060a0;
+    --accent4: #60f0a0;
+    --text: #e8e8f0;
+    --text-muted: #7070a0;
+    --profit: #40f080;
+    --loss: #f04060;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(240,192,64,.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(96,200,240,.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 60% 40%, rgba(240,96,160,.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 36px 0 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .header-left .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .header-left h1 {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 58px);
+    letter-spacing: .02em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .header-left h1 span { color: var(--accent); }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .fx-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fx-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent4); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .header-actions { display: flex; gap: 8px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .05em;
+  }
+  .btn-primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .btn-primary:hover { background: #ffd060; }
+  .btn-ghost { background: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--accent2); }
+  .btn-danger { background: transparent; color: var(--loss); border-color: var(--loss); }
+  .btn-danger:hover { background: rgba(240,64,96,.15); }
+
+  /* ── STAT TILES ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  @media(max-width:700px) { .stats-row { grid-template-columns: 1fr; } }
+
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .stat-tile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stat-tile.tile-portfolio::before { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .stat-tile.tile-spent::before { background: linear-gradient(90deg, var(--accent3), var(--accent)); }
+  .stat-tile.tile-pl::before { background: linear-gradient(90deg, var(--accent4), var(--accent2)); }
+
+  .stat-tile:hover { border-color: var(--accent); }
+
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .stat-main {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.5vw, 42px);
+    letter-spacing: .02em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-main.profit { color: var(--profit); }
+  .stat-main.loss { color: var(--loss); }
+  .stat-main.neutral { color: var(--text-muted); }
+
+  .stat-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* P/L Toggle */
+  .pl-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .toggle-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .toggle-track {
+    width: 44px; height: 22px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+
+  .toggle-track.active { background: var(--accent2); border-color: var(--accent2); }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--text);
+    border-radius: 50%;
+    transition: transform .2s;
+  }
+
+  .toggle-track.active .toggle-thumb { transform: translateX(22px); }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 12px 8px 34px;
+    border-radius: var(--radius-sm);
+    width: 200px;
+    transition: border-color .2s;
+  }
+
+  .search-wrap input:focus { outline: none; border-color: var(--accent2); }
+  .search-wrap::before {
+    content: '⌕';
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+
+  .filter-select:focus { outline: none; border-color: var(--accent2); }
+
+  /* ── ITEM GRID ── */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+    cursor: pointer;
+    animation: fadeIn .3s ease both;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px) } to { opacity:1; transform: none } }
+
+  .card-item:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent2);
+    box-shadow: 0 8px 32px rgba(96,200,240,.1);
+  }
+
+  .card-thumb {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    background: var(--surface2);
+    display: block;
+  }
+
+  .card-thumb-placeholder {
+    width: 100%;
+    height: 170px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: var(--border);
+  }
+
+  .card-body { padding: 14px 16px; }
+
+  .card-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .tag-cat { background: rgba(240,192,64,.15); color: var(--accent); border: 1px solid rgba(240,192,64,.3); }
+  .tag-type { background: rgba(96,200,240,.12); color: var(--accent2); border: 1px solid rgba(96,200,240,.25); }
+  .tag-loc { background: rgba(96,240,160,.1); color: var(--accent4); border: 1px solid rgba(96,240,160,.2); }
+  .tag-for { background: rgba(240,96,160,.12); color: var(--accent3); border: 1px solid rgba(240,96,160,.25); }
+  .tag-sold { background: rgba(160,160,160,.15); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .card-values {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .val-block .val-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .val-block .val-num {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .val-block .val-aud {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .val-pl { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+  .val-pl.up { color: var(--profit); }
+  .val-pl.dn { color: var(--loss); }
+  .val-pl.flat { color: var(--text-muted); }
+
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 2px;
+  }
+
+  .icon-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 6px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(240,192,64,.08); }
+  .icon-btn.del:hover { border-color: var(--loss); color: var(--loss); background: rgba(240,64,96,.08); }
+
+  .quick-val-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: border-color .2s;
+  }
+
+  .quick-val-input:focus { outline: none; border-color: var(--accent); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-muted);
+    grid-column: 1/-1;
+  }
+
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h3 { font-family: var(--font-display); font-size: 24px; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.75);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    transform: translateY(12px);
+    transition: transform .2s;
+  }
+
+  .modal-overlay.open .modal { transform: none; }
+
+  .modal h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: .03em;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1/-1; }
+
+  .form-group label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    transition: border-color .2s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { outline: none; border-color: var(--accent2); }
+
+  .form-group textarea { resize: vertical; min-height: 70px; }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+  .thumb-preview { display: flex; align-items: center; gap: 12px; }
+  .thumb-preview img { width: 60px; height: 60px; object-fit: contain; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); }
+
+  /* ── SOLD SECTION ── */
+  .section-heading {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: .05em;
+    color: var(--text-muted);
+    margin: 40px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── TAX LOG ── */
+  .tax-section { margin-top: 40px; }
+
+  .collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color .2s;
+    user-select: none;
+  }
+
+  .collapsible-header:hover { border-color: var(--accent2); }
+  .collapsible-header .ch-title { font-family: var(--font-display); font-size: 20px; letter-spacing: .05em; }
+  .collapsible-header .ch-arrow { font-size: 18px; transition: transform .2s; color: var(--text-muted); }
+  .collapsible-header.open .ch-arrow { transform: rotate(180deg); }
+
+  .collapsible-body { display: none; margin-top: 8px; }
+  .collapsible-body.open { display: block; }
+
+  .tax-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tax-table th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tax-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(42,42,58,.5);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    vertical-align: middle;
+  }
+
+  .tax-table tr:last-child td { border-bottom: none; }
+  .tax-table tr:hover td { background: var(--surface2); }
+
+  .tax-profit { color: var(--profit); }
+  .tax-loss { color: var(--loss); }
+
+  /* ── IMPORT MODAL ── */
+  .import-area {
+    background: var(--surface2);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s;
+    margin-bottom: 14px;
+  }
+
+  .import-area:hover { border-color: var(--accent2); }
+  .import-area p { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+  .import-preview { margin-top: 14px; }
+  .import-preview-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: var(--surface2);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Responsive */
+  @media(max-width:500px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .search-wrap input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="eyebrow">Trust Fund — Private Portfolio</div>
+      <h1>H&amp;O <span>TRUST</span></h1>
+    </div>
+    <div class="header-right">
+      <div class="fx-badge"><span class="fx-dot"></span> <span id="fxLabel">USD/AUD loading…</span></div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" onclick="openImport()">⬆ Import</button>
+        <button class="btn btn-ghost" onclick="exportData()">⬇ Export</button>
+        <button class="btn btn-primary" onclick="openAdd()">+ Add Item</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STAT TILES -->
+  <div class="stats-row">
+    <div class="stat-tile tile-portfolio">
+      <div class="stat-label">Total Portfolio Value</div>
+      <div class="stat-main" id="statPortfolio">$0.00</div>
+      <div class="stat-sub" id="statPortfolioAud">≈ A$0.00</div>
+    </div>
+
+    <div class="stat-tile tile-spent">
+      <div class="stat-label">Funds Spent</div>
+      <div class="stat-main" id="statSpent">$0.00</div>
+      <div class="stat-sub" id="statSpentAud">≈ A$0.00</div>
+    </div>
+
+    <div class="stat-tile tile-pl">
+      <div class="stat-label">Profit / Loss</div>
+      <div class="stat-main neutral" id="statPL">—</div>
+      <div class="stat-sub" id="statPLSub"></div>
+      <div class="pl-toggle-row">
+        <span class="toggle-label" id="plToggleLeft">$</span>
+        <div class="toggle-track" id="plToggle" onclick="togglePL()">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span class="toggle-label" id="plToggleRight">%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Search items…" oninput="renderItems()">
+      </div>
+      <select class="filter-select" id="filterCat" onchange="renderItems()">
+        <option value="">All Categories</option>
+        <option>Pokémon</option>
+        <option>One Piece</option>
+        <option>Sports</option>
+        <option>Magic: The Gathering</option>
+        <option>Anime</option>
+        <option>Music</option>
+        <option>Film</option>
+        <option>Other</option>
+      </select>
+      <select class="filter-select" id="filterType" onchange="renderItems()">
+        <option value="">All Types</option>
+        <option>Sealed Box</option>
+        <option>Graded Card</option>
+        <option>Raw Card</option>
+        <option>On-Card Auto</option>
+        <option>Set / Lot</option>
+        <option>Other</option>
+      </select>
+      <select class="filter-select" id="filterFor" onchange="renderItems()">
+        <option value="">H &amp; O Both</option>
+        <option value="Harvey">Harvey</option>
+        <option value="Otto">Otto</option>
+        <option value="Both">Both</option>
+      </select>
+      <select class="filter-select" id="filterLoc" onchange="renderItems()">
+        <option value="">All Locations</option>
+        <option>Home AU</option>
+        <option>Fanatics Vault</option>
+        <option>ALT Vault</option>
+        <option>PSA Vault</option>
+        <option>With Grader</option>
+        <option>Other</option>
+      </select>
+      <select class="filter-select" id="filterStatus" onchange="renderItems()">
+        <option value="">Active + Sold</option>
+        <option value="active">Active Only</option>
+        <option value="sold">Sold Only</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ACTIVE ITEMS -->
+  <div class="items-grid" id="itemsGrid"></div>
+
+  <!-- SOLD ITEMS -->
+  <div id="soldSection" style="display:none">
+    <div class="section-heading">Sold Items</div>
+    <div class="items-grid" id="soldGrid"></div>
+  </div>
+
+  <!-- TAX LOG -->
+  <div class="tax-section" id="taxSection" style="display:none">
+    <div class="collapsible-header" id="taxHeader" onclick="toggleTax()">
+      <div class="ch-title">📋 Realised P&amp;L Log</div>
+      <div class="ch-arrow" id="taxArrow">▼</div>
+    </div>
+    <div class="collapsible-body" id="taxBody">
+      <div style="display:flex;justify-content:flex-end;padding:10px 0">
+        <button class="btn btn-ghost" onclick="exportCSV()" style="font-size:11px">⬇ Export CSV</button>
+      </div>
+      <table class="tax-table">
+        <thead>
+          <tr>
+            <th>Item</th><th>For</th><th>Category</th><th>Date Sold</th>
+            <th>Cost (USD)</th><th>Sale (USD)</th><th>P&amp;L (USD)</th><th>P&amp;L %</th>
+          </tr>
+        </thead>
+        <tbody id="taxBody2"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ═══════════ ADD/EDIT MODAL ═══════════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2 id="modalTitle">Add Item</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Item Name</label>
+        <input type="text" id="fName" placeholder="e.g. Charizard VMAX Gold Secret Rare">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="fCat">
+          <option>Pokémon</option><option>One Piece</option><option>Sports</option>
+          <option>Magic: The Gathering</option><option>Anime</option>
+          <option>Music</option><option>Film</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="fType">
+          <option>Sealed Box</option><option>Graded Card</option><option>Raw Card</option>
+          <option>On-Card Auto</option><option>Set / Lot</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>For (beneficiary)</label>
+        <select id="fFor">
+          <option>Harvey</option><option>Otto</option><option>Both</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <select id="fLoc">
+          <option>Home AU</option><option>Fanatics Vault</option><option>ALT Vault</option>
+          <option>PSA Vault</option><option>With Grader</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cost Price (USD)</label>
+        <input type="number" id="fCost" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>Current Value (USD)</label>
+        <input type="number" id="fVal" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>Date Purchased</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="form-group">
+        <label>Grading / Condition</label>
+        <input type="text" id="fGrade" placeholder="e.g. PSA 10, BGS 9.5, Raw NM">
+      </div>
+      <div class="form-group full">
+        <label>Source URL</label>
+        <input type="url" id="fUrl" placeholder="https://…">
+      </div>
+      <div class="form-group full">
+        <label>Notes / Thesis</label>
+        <textarea id="fNotes" placeholder="Investment rationale, condition notes, market context…"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Thumbnail Image</label>
+        <div class="thumb-preview">
+          <img id="thumbPreview" src="" alt="" style="display:none">
+          <div>
+            <input type="file" id="fThumb" accept="image/*" onchange="previewThumb(this)" style="display:none">
+            <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="document.getElementById('fThumb').click()">Choose Image</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px;margin-left:6px" onclick="clearThumb()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOLD section -->
+      <div class="form-group full" style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px">
+        <label>Mark as Sold?</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px">
+          <input type="checkbox" id="fSold" onchange="toggleSoldFields()" style="width:auto;accent-color:var(--accent)">
+          <span style="font-size:13px;color:var(--text-muted)">This item has been sold</span>
+        </label>
+      </div>
+      <div id="soldFields" style="display:none;grid-column:1/-1">
+        <div class="form-grid" style="margin-top:8px">
+          <div class="form-group">
+            <label>Sale Price (USD)</label>
+            <input type="number" id="fSalePrice" placeholder="0.00" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Date Sold</label>
+            <input type="date" id="fSaleDate">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ IMPORT MODAL ═══════════ -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <h2>Import Items</h2>
+    <div class="import-area" onclick="document.getElementById('importFile').click()">
+      <div style="font-size:32px">📂</div>
+      <p>Click to select a JSON import file</p>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImportFile(this)">
+    <div class="import-preview" id="importPreview"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-primary" id="importConfirmBtn" onclick="confirmImport()" style="display:none">Import All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  STORAGE + STATE
+// ═══════════════════════════════════
+const STORE = 'trustfund_v1';
+let data = JSON.parse(localStorage.getItem(STORE) || '{"items":[]}');
+let fxRate = 1.55; // AUD per 1 USD fallback
+let plMode = 'dollar'; // 'dollar' | 'percent'
+let editingId = null;
+let thumbBase64 = null;
+let importBuffer = [];
+
+function save() { localStorage.setItem(STORE, JSON.stringify(data)); }
+
+// ═══════════════════════════════════
+//  FX
+// ═══════════════════════════════════
+async function fetchFX() {
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/USD');
+    const j = await r.json();
+    if (j && j.rates && j.rates.AUD) {
+      fxRate = j.rates.AUD;
+      document.getElementById('fxLabel').textContent = `1 USD = A$${fxRate.toFixed(4)}`;
+    }
+  } catch { document.getElementById('fxLabel').textContent = `1 USD ≈ A$${fxRate.toFixed(2)} (est)`; }
+  renderStats();
+  renderItems();
+}
+
+function toAUD(usd) { return (usd * fxRate).toFixed(2); }
+function fmt(n) { return '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+// ═══════════════════════════════════
+//  STATS
+// ═══════════════════════════════════
+function renderStats() {
+  const active = data.items.filter(i => !i.sold);
+  const totalVal = active.reduce((s,i) => s + (parseFloat(i.currentValue)||0), 0);
+  const totalSpent = data.items.reduce((s,i) => s + (parseFloat(i.cost)||0), 0);
+
+  // Portfolio = active market value
+  document.getElementById('statPortfolio').textContent = fmt(totalVal);
+  document.getElementById('statPortfolioAud').textContent = `≈ A$${Number(toAUD(totalVal)).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+
+  // Funds spent = total cost of all items (incl sold)
+  document.getElementById('statSpent').textContent = fmt(totalSpent);
+  document.getElementById('statSpentAud').textContent = `≈ A$${Number(toAUD(totalSpent)).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+
+  // P/L = (current active value + realised sales) - total spent
+  const soldProceeds = data.items.filter(i=>i.sold).reduce((s,i)=>s+(parseFloat(i.salePrice)||0),0);
+  const pl = totalVal + soldProceeds - totalSpent;
+  const plPct = totalSpent > 0 ? (pl / totalSpent * 100) : 0;
+
+  const el = document.getElementById('statPL');
+  const sub = document.getElementById('statPLSub');
+
+  if (totalSpent === 0) {
+    el.textContent = '—';
+    el.className = 'stat-main neutral';
+    sub.textContent = '';
+  } else if (plMode === 'dollar') {
+    el.textContent = (pl >= 0 ? '+' : '') + fmt(pl);
+    el.className = 'stat-main ' + (pl > 0 ? 'profit' : pl < 0 ? 'loss' : 'neutral');
+    sub.textContent = (plPct >= 0 ? '+' : '') + plPct.toFixed(1) + '%';
+  } else {
+    el.textContent = (plPct >= 0 ? '+' : '') + plPct.toFixed(2) + '%';
+    el.className = 'stat-main ' + (pl > 0 ? 'profit' : pl < 0 ? 'loss' : 'neutral');
+    sub.textContent = (pl >= 0 ? '+' : '') + fmt(pl);
+  }
+}
+
+function togglePL() {
+  plMode = (plMode === 'dollar') ? 'percent' : 'dollar';
+  document.getElementById('plToggle').classList.toggle('active');
+  renderStats();
+}
+
+// ═══════════════════════════════════
+//  RENDER ITEMS
+// ═══════════════════════════════════
+function renderItems() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const type = document.getElementById('filterType').value;
+  const forVal = document.getElementById('filterFor').value;
+  const loc = document.getElementById('filterLoc').value;
+  const status = document.getElementById('filterStatus').value;
+
+  let items = data.items.filter(i => {
+    if (search && !i.name.toLowerCase().includes(search) && !(i.notes||'').toLowerCase().includes(search)) return false;
+    if (cat && i.category !== cat) return false;
+    if (type && i.type !== type) return false;
+    if (forVal && i.forWho !== forVal) return false;
+    if (loc && i.location !== loc) return false;
+    if (status === 'active' && i.sold) return false;
+    if (status === 'sold' && !i.sold) return false;
+    return true;
+  });
+
+  const active = items.filter(i => !i.sold);
+  const sold = items.filter(i => i.sold);
+
+  document.getElementById('itemsGrid').innerHTML = active.length
+    ? active.map(i => cardHTML(i)).join('')
+    : `<div class="empty-state"><div class="empty-icon">📦</div><h3>No Items Yet</h3><p>Add your first trust fund collectible above.</p></div>`;
+
+  const soldSection = document.getElementById('soldSection');
+  const soldGrid = document.getElementById('soldGrid');
+  if (sold.length && status !== 'active') {
+    soldSection.style.display = '';
+    soldGrid.innerHTML = sold.map(i => cardHTML(i)).join('');
+  } else {
+    soldSection.style.display = 'none';
+  }
+
+  // Tax log
+  const soldAll = data.items.filter(i => i.sold);
+  const taxSection = document.getElementById('taxSection');
+  const tbody = document.getElementById('taxBody2');
+  if (soldAll.length) {
+    taxSection.style.display = '';
+    tbody.innerHTML = soldAll.map(i => {
+      const cost = parseFloat(i.cost)||0;
+      const sale = parseFloat(i.salePrice)||0;
+      const pl = sale - cost;
+      const pct = cost > 0 ? (pl/cost*100).toFixed(1) : '—';
+      return `<tr>
+        <td>${i.name}</td>
+        <td>${i.forWho||'—'}</td>
+        <td>${i.category||'—'}</td>
+        <td>${i.saleDate||'—'}</td>
+        <td>${fmt(cost)}</td>
+        <td>${fmt(sale)}</td>
+        <td class="${pl>=0?'tax-profit':'tax-loss'}">${pl>=0?'+':''}${fmt(pl)}</td>
+        <td class="${pl>=0?'tax-profit':'tax-loss'}">${pl>=0?'+':''}${pct}%</td>
+      </tr>`;
+    }).join('');
+  } else {
+    taxSection.style.display = 'none';
+  }
+
+  renderStats();
+}
+
+function cardHTML(item) {
+  const cost = parseFloat(item.cost)||0;
+  const val = parseFloat(item.currentValue)||0;
+  const pl = val - cost;
+  const plPct = cost > 0 ? (pl/cost*100) : 0;
+  const plClass = pl > 0 ? 'up' : pl < 0 ? 'dn' : 'flat';
+  const plStr = plMode === 'dollar'
+    ? (pl >= 0 ? '+' : '') + fmt(pl)
+    : (plPct >= 0 ? '+' : '') + plPct.toFixed(1) + '%';
+
+  const thumb = item.thumbnail
+    ? `<img class="card-thumb" src="${item.thumbnail}" alt="${item.name}" onerror="this.style.display='none'">`
+    : `<div class="card-thumb-placeholder">🃏</div>`;
+
+  const tags = [
+    item.category ? `<span class="tag tag-cat">${item.category}</span>` : '',
+    item.type ? `<span class="tag tag-type">${item.type}</span>` : '',
+    item.forWho ? `<span class="tag tag-for">${item.forWho}</span>` : '',
+    item.location ? `<span class="tag tag-loc">${item.location}</span>` : '',
+    item.sold ? `<span class="tag tag-sold">SOLD</span>` : '',
+  ].filter(Boolean).join('');
+
+  const displayVal = item.sold ? (parseFloat(item.salePrice)||0) : val;
+  const valLabel = item.sold ? 'Sale Price' : 'Current Value';
+
+  return `<div class="card-item" data-id="${item.id}">
+    ${thumb}
+    <div class="card-body">
+      <div class="card-name" title="${item.name}">${item.name}</div>
+      ${item.grade ? `<div style="font-family:var(--font-mono);font-size:11px;color:var(--accent2);margin-bottom:6px">${item.grade}</div>` : ''}
+      <div class="card-meta">${tags}</div>
+      <div class="card-values">
+        <div class="val-block">
+          <div class="val-label">Cost</div>
+          <div class="val-num">${fmt(cost)}</div>
+          <div class="val-aud">≈ A$${toAUD(cost)}</div>
+        </div>
+        <div class="val-block">
+          <div class="val-label">${valLabel}</div>
+          <div class="val-num">${displayVal > 0 ? fmt(displayVal) : '—'}</div>
+          <div class="val-aud">${displayVal > 0 ? `≈ A$${toAUD(displayVal)}` : ''}</div>
+        </div>
+      </div>
+      ${!item.sold && cost > 0 && val > 0 ? `<div class="val-pl ${plClass}" style="margin-bottom:8px">${plStr}</div>` : ''}
+      ${item.notes ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;line-height:1.4;max-height:48px;overflow:hidden">${item.notes}</div>` : ''}
+      <div class="card-actions">
+        ${!item.sold ? `
+          <input class="quick-val-input" type="number" placeholder="Update value…" step="0.01" min="0"
+            onkeydown="if(event.key==='Enter'){quickUpdate('${item.id}',this.value);this.value='';}"
+            title="Type new USD value + Enter">` : ''}
+        ${item.url ? `<a href="${item.url}" target="_blank" class="icon-btn" title="Source URL" onclick="event.stopPropagation()">🔗</a>` : ''}
+        <button class="icon-btn" onclick="openEdit('${item.id}')" title="Edit">✏️</button>
+        <button class="icon-btn del" onclick="deleteItem(event,'${item.id}')" title="Delete">🗑</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function quickUpdate(id, val) {
+  const item = data.items.find(i => i.id === id);
+  if (!item || isNaN(parseFloat(val))) return;
+  item.currentValue = parseFloat(val);
+  save(); renderItems();
+}
+
+function deleteItem(e, id) {
+  e.stopPropagation();
+  if (!confirm('Delete this item from the trust fund tracker?')) return;
+  data.items = data.items.filter(i => i.id !== id);
+  save(); renderItems();
+}
+
+// ═══════════════════════════════════
+//  MODAL OPEN/CLOSE
+// ═══════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openAdd() {
+  editingId = null;
+  thumbBase64 = null;
+  document.getElementById('modalTitle').textContent = 'Add Item';
+  clearForm();
+  openModal('addModal');
+}
+
+function openEdit(id) {
+  editingId = id;
+  const i = data.items.find(x => x.id === id);
+  if (!i) return;
+  document.getElementById('modalTitle').textContent = 'Edit Item';
+  document.getElementById('fName').value = i.name || '';
+  document.getElementById('fCat').value = i.category || 'Pokémon';
+  document.getElementById('fType').value = i.type || 'Raw Card';
+  document.getElementById('fFor').value = i.forWho || 'Harvey';
+  document.getElementById('fLoc').value = i.location || 'Home AU';
+  document.getElementById('fCost').value = i.cost || '';
+  document.getElementById('fVal').value = i.currentValue || '';
+  document.getElementById('fDate').value = i.date || '';
+  document.getElementById('fGrade').value = i.grade || '';
+  document.getElementById('fUrl').value = i.url || '';
+  document.getElementById('fNotes').value = i.notes || '';
+  document.getElementById('fSold').checked = !!i.sold;
+  document.getElementById('fSalePrice').value = i.salePrice || '';
+  document.getElementById('fSaleDate').value = i.saleDate || '';
+  document.getElementById('soldFields').style.display = i.sold ? '' : 'none';
+  thumbBase64 = i.thumbnail || null;
+  const prev = document.getElementById('thumbPreview');
+  if (thumbBase64) { prev.src = thumbBase64; prev.style.display = ''; }
+  else { prev.src = ''; prev.style.display = 'none'; }
+  openModal('addModal');
+}
+
+function clearForm() {
+  ['fName','fCost','fVal','fDate','fGrade','fUrl','fNotes','fSalePrice','fSaleDate']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fCat').value = 'Pokémon';
+  document.getElementById('fType').value = 'Raw Card';
+  document.getElementById('fFor').value = 'Harvey';
+  document.getElementById('fLoc').value = 'Home AU';
+  document.getElementById('fSold').checked = false;
+  document.getElementById('soldFields').style.display = 'none';
+  const prev = document.getElementById('thumbPreview');
+  prev.src = ''; prev.style.display = 'none';
+}
+
+function toggleSoldFields() {
+  const checked = document.getElementById('fSold').checked;
+  document.getElementById('soldFields').style.display = checked ? '' : 'none';
+}
+
+function previewThumb(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    thumbBase64 = e.target.result;
+    const prev = document.getElementById('thumbPreview');
+    prev.src = thumbBase64; prev.style.display = '';
+  };
+  r.readAsDataURL(file);
+}
+
+function clearThumb() {
+  thumbBase64 = null;
+  document.getElementById('fThumb').value = '';
+  const prev = document.getElementById('thumbPreview');
+  prev.src = ''; prev.style.display = 'none';
+}
+
+function saveItem() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { alert('Item name required.'); return; }
+
+  const item = {
+    id: editingId || ('tf_' + Date.now() + '_' + Math.random().toString(36).slice(2,6)),
+    name,
+    category: document.getElementById('fCat').value,
+    type: document.getElementById('fType').value,
+    forWho: document.getElementById('fFor').value,
+    location: document.getElementById('fLoc').value,
+    cost: parseFloat(document.getElementById('fCost').value) || 0,
+    currentValue: parseFloat(document.getElementById('fVal').value) || 0,
+    date: document.getElementById('fDate').value,
+    grade: document.getElementById('fGrade').value.trim(),
+    url: document.getElementById('fUrl').value.trim(),
+    notes: document.getElementById('fNotes').value.trim(),
+    thumbnail: thumbBase64,
+    sold: document.getElementById('fSold').checked,
+    salePrice: parseFloat(document.getElementById('fSalePrice').value) || null,
+    saleDate: document.getElementById('fSaleDate').value || null,
+  };
+
+  if (editingId) {
+    const idx = data.items.findIndex(i => i.id === editingId);
+    if (idx >= 0) data.items[idx] = item;
+  } else {
+    data.items.unshift(item);
+  }
+
+  save(); closeModal('addModal'); renderItems();
+}
+
+// ═══════════════════════════════════
+//  TAX LOG
+// ═══════════════════════════════════
+function toggleTax() {
+  const header = document.getElementById('taxHeader');
+  const body = document.getElementById('taxBody');
+  header.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function exportCSV() {
+  const sold = data.items.filter(i => i.sold);
+  const rows = [['Item','For','Category','Type','Date Sold','Cost USD','Sale USD','P&L USD','P&L %']];
+  sold.forEach(i => {
+    const cost = parseFloat(i.cost)||0;
+    const sale = parseFloat(i.salePrice)||0;
+    const pl = sale - cost;
+    const pct = cost > 0 ? (pl/cost*100).toFixed(1) : '';
+    rows.push([i.name, i.forWho, i.category, i.type, i.saleDate||'', cost.toFixed(2), sale.toFixed(2), pl.toFixed(2), pct]);
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'trustfund_realised_pl.csv';
+  a.click();
+}
+
+// ═══════════════════════════════════
+//  IMPORT / EXPORT
+// ═══════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'trustfund_backup.json';
+  a.click();
+}
+
+function openImport() {
+  importBuffer = [];
+  document.getElementById('importPreview').innerHTML = '';
+  document.getElementById('importFile').value = '';
+  document.getElementById('importConfirmBtn').style.display = 'none';
+  openModal('importModal');
+}
+
+function handleImportFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      importBuffer = parsed.items || (Array.isArray(parsed) ? parsed : []);
+      const preview = document.getElementById('importPreview');
+      preview.innerHTML = `<div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-bottom:10px">${importBuffer.length} item(s) found:</div>` +
+        importBuffer.slice(0,8).map(i => `<div class="import-preview-item">
+          ${i.thumbnail ? `<img src="${i.thumbnail}" style="width:32px;height:32px;object-fit:contain;border-radius:4px;background:var(--surface)">` : '<div style="width:32px;text-align:center">🃏</div>'}
+          <span>${i.name||'Unnamed'}</span>
+          <span style="margin-left:auto;font-family:var(--font-mono);color:var(--accent)">$${parseFloat(i.cost||0).toFixed(2)}</span>
+        </div>`).join('') +
+        (importBuffer.length > 8 ? `<div style="font-size:12px;color:var(--text-muted);padding:6px">…and ${importBuffer.length-8} more</div>` : '');
+      document.getElementById('importConfirmBtn').style.display = '';
+    } catch { alert('Invalid JSON file.'); }
+  };
+  r.readAsText(file);
+}
+
+function confirmImport() {
+  importBuffer.forEach(item => {
+    const existing = data.items.find(i => i.id === item.id);
+    if (!existing) {
+      if (!item.id) item.id = 'tf_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+      data.items.unshift(item);
+    }
+  });
+  save(); closeModal('importModal'); renderItems();
+}
+
+// ═══════════════════════════════════
+//  INIT
+// ═══════════════════════════════════
+fetchFX();
+renderItems();
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
